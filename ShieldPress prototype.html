@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ShieldPress prototype</title>
+<style>
+:root{--bg:#f4f7f8;--card:#ffffff;--text:#13202b;--muted:#5b6b78;--line:#dce4e8;--accent:#0b8a7c;--accent-ink:#ffffff;--ok:#1b8a4b;--warn:#b86e00;--bad:#c0392b;--soft:#e8f4f2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root:not([data-theme="light"]){color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e161d;--card:#16212b;--text:#e6eef2;--muted:#93a4b0;--line:#26343f;--accent:#3cc9b8;--accent-ink:#06211d;--ok:#4cc57d;--warn:#e0a040;--bad:#ef7a6c;--soft:#15302f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e161d;--card:#16212b;--text:#e6eef2;--muted:#93a4b0;--line:#26343f;--accent:#3cc9b8;--accent-ink:#06211d;--ok:#4cc57d;--warn:#e0a040;--bad:#ef7a6c;--soft:#15302f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:-.01em;margin:0}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 0 16px}
+.logo{display:flex;align-items:center;gap:8px;font:600 20px Georgia,serif}
+.site{margin-left:auto;font-size:14px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--card)}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);font:inherit;font-weight:600;padding:10px 14px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected="true"]{color:var(--text);border-color:var(--accent)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hero{display:grid;grid-template-columns:120px 1fr;gap:20px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.hero h1{font-size:24px;line-height:1.25}
+.hero p{margin:6px 0 14px;color:var(--muted)}
+.ring{position:relative;width:120px;height:120px}
+.ring svg{transform:rotate(-90deg)}
+.ring .n{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:600 28px Georgia,serif;line-height:1}
+.ring .n small{display:block;font:13px system-ui,sans-serif;color:var(--muted);margin-top:4px}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;font:inherit;font-weight:600;padding:9px 16px;cursor:pointer}
+.btn.ghost{background:var(--soft);color:var(--text)}
+.btn:disabled{opacity:.6;cursor:default}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:12px;display:none}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.step{font-size:14px;color:var(--muted);margin-top:6px;min-height:21px}
+h2{font-size:19px;margin:24px 0 10px}
+.list{display:grid;gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:10px;padding:14px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.item.High,.item.Medium{border-left-color:var(--warn)}
+.item.done{border-left-color:var(--ok);opacity:.85}
+.item .t{font-weight:600}
+.item .d{color:var(--muted);font-size:14px;margin-top:2px;max-width:46ch}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 8px;margin-right:8px;background:var(--soft)}
+.tag.Critical{color:var(--bad)}.tag.High,.tag.Medium{color:var(--warn)}.tag.ok{color:var(--ok)}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:18px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:6px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat b{display:block;font:600 24px Georgia,serif}
+.stat span{color:var(--muted);font-size:14px}
+.ev{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.ev .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--ok);margin-top:7px}
+.ev.block .dot{background:var(--bad)}
+.ev .t{font-weight:600}.ev .d{color:var(--muted);font-size:14px}
+.ev time{margin-left:auto;color:var(--muted);font-size:13px;white-space:nowrap}
+.bk{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.msg{margin-top:12px;background:var(--soft);border-radius:10px;padding:12px 14px;display:none}
+.foot{margin:28px 0 8px;font-size:13px;color:var(--muted)}
+.panel[hidden]{display:none}
+@media (max-width:560px){.hero{grid-template-columns:1fr;justify-items:start}.stats{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="color:var(--accent)"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>ShieldPress</div>
+  <div class="site">bluelotus-bakery.com</div>
+</header>
+
+<nav role="tablist" aria-label="Sections">
+  <button role="tab" aria-selected="true" data-tab="protect">Protection</button>
+  <button role="tab" aria-selected="false" data-tab="threats">Threats</button>
+  <button role="tab" aria-selected="false" data-tab="recovery">Recovery</button>
+</nav>
+
+<section class="panel" id="protect">
+  <div class="hero">
+    <div class="ring" aria-hidden="true">
+      <svg width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="10"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset .6s,stroke .3s"/></svg>
+      <div class="n"><div><span id="score">--</span><small id="grade">Not scanned</small></div></div>
+    </div>
+    <div>
+      <h1 id="headline">Let’s check your website.</h1>
+      <p id="sub">One scan looks at your plugins, files and logins. It takes a few seconds.</p>
+      <button class="btn" id="scanBtn">Scan my website</button>
+      <button class="btn ghost" id="fixAll" hidden>Fix everything</button>
+      <div class="bar" id="bar"><i id="barFill"></i></div>
+      <div class="step" id="step" aria-live="polite"></div>
+    </div>
+  </div>
+  <h2>Problems found</h2>
+  <div class="list" id="issues"><div class="empty">No scan yet. Run a scan to see what needs attention.</div></div>
+</section>
+
+<section class="panel" id="threats" hidden>
+  <div class="stats">
+    <div class="stat"><b id="cBlocked">3</b><span>Attacks blocked this week</span></div>
+    <div class="stat"><b id="cAllowed">1,284</b><span>Real visitors let through</span></div>
+    <div class="stat"><b>0</b><span>Alerts needing you</span></div>
+  </div>
+  <h2>What ShieldPress is doing</h2>
+  <p style="margin:0 0 12px;color:var(--muted)">Every alert is written in plain language, with what happened and whether you need to act.</p>
+  <button class="btn" id="attackBtn">Simulate an attack</button>
+  <div class="list" id="events" style="margin-top:14px"></div>
+</section>
+
+<section class="panel" id="recovery" hidden>
+  <h2 style="margin-top:4px">Locked backups</h2>
+  <p style="margin:0 0 12px;color:var(--muted)">Backups are saved so attackers can’t change or delete them. Restore any version in one click.</p>
+  <div class="list" id="backups"></div>
+  <div class="bar" id="rBar"><i id="rFill"></i></div>
+  <div class="msg" id="rMsg" aria-live="polite"></div>
+</section>
+
+<p class="foot">Prototype with simulated data. No real website is being scanned.</p>
+</div>
+
+<script>
+var issues=[
+ {id:1,t:"Suspicious file in your uploads folder",s:"Critical",w:22,d:"A hidden script that could let an attacker take control of your site.",f:"Quarantine file"},
+ {id:2,t:"Online shop plugin is out of date",s:"High",w:18,d:"This version has a known flaw that could expose customer orders.",f:"Update plugin"},
+ {id:3,t:"Contact form plugin is out of date",s:"Medium",w:8,d:"Older versions can be used to send spam from your site.",f:"Update plugin"},
+ {id:4,t:"Admin login has no 2-step check",s:"Medium",w:7,d:"Anyone with a stolen password could get in.",f:"Turn on 2-step login"}
+];
+var scanned=false,fixed={},attackN=0;
+var $=function(i){return document.getElementById(i)};
+var ev=[
+ {b:1,t:"Blocked a fake login attempt",d:"Someone tried a list of stolen passwords on your login page. No action needed.",w:"2 hours ago"},
+ {b:0,t:"Let a customer through",d:"A real shopper used a new phone and checked out. It looked unusual, so ShieldPress checked it and allowed it.",w:"5 hours ago"},
+ {b:1,t:"Blocked a bot hunting for old plugins",d:"An automated tool searched your site for known weak spots. It was stopped.",w:"Yesterday"}
+];
+function openIssues(){return issues.filter(function(x){return !fixed[x.id]})}
+function render(){
+  var open=openIssues(),sc=scanned?100-open.reduce(function(a,x){return a+x.w},0):null;
+  var arc=$("arc"),g=$("grade");
+  if(sc===null){$("score").textContent="--";g.textContent="Not scanned";arc.style.strokeDashoffset=326.7;return}
+  $("score").textContent=sc;
+  arc.style.strokeDashoffset=326.7*(1-sc/100);
+  var lvl=sc>=90?["Protected","var(--ok)"]:sc>=70?["Fair","var(--warn)"]:["At risk","var(--bad)"];
+  g.textContent=lvl[0];arc.style.stroke=lvl[1];
+  $("headline").textContent=open.length?"Your site has "+open.length+" problem"+(open.length>1?"s":"")+" to fix.":"Your site is protected.";
+  $("sub").textContent=open.length?"Most can be fixed in one click. ShieldPress backs up your site before every change.":"Nothing needs your attention. We’ll keep scanning every day.";
+  $("fixAll").hidden=!open.length;
+  $("scanBtn").textContent="Scan again";
+  var h="";
+  issues.forEach(function(x){
+    if(fixed[x.id]){h+='<div class="item done"><div><div class="t"><span class="tag ok">Fixed</span>'+x.t+'</div></div></div>'}
+    else{h+='<div class="item '+x.s+'"><div><div class="t"><span class="tag '+x.s+'">'+x.s+'</span>'+x.t+'</div><div class="d">'+x.d+'</div></div><button class="btn ghost" data-fix="'+x.id+'">'+x.f+'</button></div>'}
+  });
+  $("issues").innerHTML=h;
+}
+function scan(){
+  var b=$("scanBtn"),bar=$("bar"),fill=$("barFill"),st=$("step");
+  var steps=["Checking plugins and themes…","Scanning files for hidden code…","Reviewing login settings…"];
+  b.disabled=true;bar.style.display="block";fill.style.width="0";fixed={};
+  var i=0;
+  var tm=setInterval(function(){
+    i++;fill.style.width=Math.min(100,i*34)+"%";st.textContent=steps[Math.min(i,3)-1]||"";
+    if(i>=3){clearInterval(tm);setTimeout(function(){scanned=true;b.disabled=false;bar.style.display="none";st.textContent="Scan finished. Backup saved.";render()},500)}
+  },800);
+  st.textContent=steps[0];
+}
+function fix(id,btn){
+  if(btn){btn.disabled=true;btn.textContent="Fixing…"}
+  setTimeout(function(){fixed[id]=1;render()},700);
+}
+function renderEvents(){
+  $("events").innerHTML=ev.map(function(e){return '<div class="ev'+(e.b?' block':'')+'"><span class="dot"></span><div><div class="t">'+e.t+'</div><div class="d">'+e.d+'</div></div><time>'+e.w+'</time></div>'}).join("");
+}
+function attack(){
+  attackN++;
+  ev.unshift({b:1,t:"Blocked "+(200+attackN*40)+" login attempts in 10 seconds",d:"One address tried many stolen passwords. ShieldPress stopped it automatically. No action needed.",w:"Just now"});
+  ev.unshift({b:0,t:"Let a real customer through",d:"The visitor browsed normally while the attack was blocked, so the shop stayed open.",w:"Just now"});
+  $("cBlocked").textContent=3+attackN;$("cAllowed").textContent=(1284+attackN).toLocaleString();
+  renderEvents();
+}
+var bks=[["Today, 3:00 am","412 MB"],["Yesterday, 3:00 am","411 MB"],["2 days ago, 3:00 am","409 MB"]];
+function renderBk(){
+  $("backups").innerHTML=bks.map(function(b,i){return '<div class="bk"><div><div style="font-weight:600">'+b[0]+'</div><div style="color:var(--muted);font-size:14px">'+b[1]+', locked</div></div><button class="btn ghost" data-rs="'+i+'">Restore this version</button></div>'}).join("");
+}
+function restore(i,btn){
+  var bar=$("rBar"),fill=$("rFill"),m=$("rMsg"),all=document.querySelectorAll("[data-rs]");
+  all.forEach(function(x){x.disabled=true});m.style.display="none";bar.style.display="block";fill.style.width="0";
+  var p=0,tm=setInterval(function(){
+    p+=20;fill.style.width=p+"%";
+    if(p>=100){clearInterval(tm);bar.style.display="none";all.forEach(function(x){x.disabled=false});
+      m.style.display="block";m.textContent="Your site is back to "+bks[i][0].toLowerCase()+". This took about 40 seconds. The backup is still locked and unchanged."}
+  },400);
+}
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(t.dataset.fix)fix(+t.dataset.fix,t);
+  if(t.dataset.rs!==undefined)restore(+t.dataset.rs,t);
+  if(t.dataset.tab){
+    document.querySelectorAll("nav button").forEach(function(b){b.setAttribute("aria-selected",b===t)});
+    document.querySelectorAll(".panel").forEach(function(p){p.hidden=p.id!==t.dataset.tab});
+  }
+});
+$("scanBtn").onclick=scan;
+$("attackBtn").onclick=attack;
+$("fixAll").onclick=function(){openIssues().forEach(function(x,k){setTimeout(function(){fix(x.id)},k*500)})};
+renderEvents();renderBk();render();
+</script>
+</body>
+</html>
